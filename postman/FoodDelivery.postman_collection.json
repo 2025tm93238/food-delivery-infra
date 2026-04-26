@@ -1,0 +1,470 @@
+{
+  "info": {
+    "name": "Food Delivery System",
+    "_postman_id": "a1b2c3d4-0000-0000-0000-000000000001",
+    "description": "End-to-end test collection for the 7-service Food Delivery microservices system. Uses the api-gateway on port 3000 by default — override `baseUrl` to any service's direct port for isolated testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "00. Health Checks",
+      "item": [
+        { "name": "Gateway Health", "request": { "method": "GET", "url": { "raw": "{{gatewayUrl}}/health", "host": ["{{gatewayUrl}}"], "path": ["health"] } } },
+        { "name": "Customer Health", "request": { "method": "GET", "url": { "raw": "{{customerUrl}}/health", "host": ["{{customerUrl}}"], "path": ["health"] } } },
+        { "name": "Restaurant Health", "request": { "method": "GET", "url": { "raw": "{{restaurantUrl}}/health", "host": ["{{restaurantUrl}}"], "path": ["health"] } } },
+        { "name": "Order Health", "request": { "method": "GET", "url": { "raw": "{{orderUrl}}/health", "host": ["{{orderUrl}}"], "path": ["health"] } } },
+        { "name": "Payment Health", "request": { "method": "GET", "url": { "raw": "{{paymentUrl}}/health", "host": ["{{paymentUrl}}"], "path": ["health"] } } },
+        { "name": "Delivery Health", "request": { "method": "GET", "url": { "raw": "{{deliveryUrl}}/health", "host": ["{{deliveryUrl}}"], "path": ["health"] } } },
+        { "name": "Notification Health", "request": { "method": "GET", "url": { "raw": "{{notificationUrl}}/health", "host": ["{{notificationUrl}}"], "path": ["health"] } } }
+      ]
+    },
+    {
+      "name": "01. Customers",
+      "item": [
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aditi Sharma\",\n  \"email\": \"aditi.sharma@example.com\",\n  \"phone\": \"9900112233\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/customers", "host": ["{{baseUrl}}"], "path": ["v1", "customers"] }
+          }
+        },
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/v1/customers?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "customers"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "email", "value": "", "disabled": true },
+                { "key": "name", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Customer By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/customers/{{customerId}}", "host": ["{{baseUrl}}"], "path": ["v1", "customers", "{{customerId}}"] } }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Aditi S. Sharma\",\n  \"phone\": \"9900112299\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/customers/{{customerId}}", "host": ["{{baseUrl}}"], "path": ["v1", "customers", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/v1/customers/{{customerId}}", "host": ["{{baseUrl}}"], "path": ["v1", "customers", "{{customerId}}"] } }
+        },
+        {
+          "name": "Create Address (for Customer)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"line1\": \"12 MG Road\",\n  \"area\": \"Indiranagar\",\n  \"city\": \"Bengaluru\",\n  \"pincode\": \"560038\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses", "host": ["{{baseUrl}}"], "path": ["v1", "customers", "{{customerId}}", "addresses"] }
+          }
+        },
+        {
+          "name": "List Addresses for Customer",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["v1", "customers", "{{customerId}}", "addresses"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "city", "value": "", "disabled": true } ] } }
+        },
+        {
+          "name": "Get Address By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/addresses/{{addressId}}", "host": ["{{baseUrl}}"], "path": ["v1", "addresses", "{{addressId}}"] } }
+        },
+        {
+          "name": "Update Address",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"line1\": \"45 Brigade Road\",\n  \"city\": \"Bengaluru\",\n  \"pincode\": \"560025\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/addresses/{{addressId}}", "host": ["{{baseUrl}}"], "path": ["v1", "addresses", "{{addressId}}"] }
+          }
+        },
+        {
+          "name": "Delete Address",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/v1/addresses/{{addressId}}", "host": ["{{baseUrl}}"], "path": ["v1", "addresses", "{{addressId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "02. Restaurants & Menu",
+      "item": [
+        {
+          "name": "Create Restaurant",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Spice Route\",\n  \"cuisine\": \"North Indian\",\n  \"city\": \"Bengaluru\",\n  \"rating\": 4.5,\n  \"is_open\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/restaurants", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants"] }
+          }
+        },
+        {
+          "name": "List Restaurants",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/restaurants?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "city", "value": "", "disabled": true }, { "key": "cuisine", "value": "", "disabled": true } ] } }
+        },
+        {
+          "name": "Get Restaurant By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/restaurants/{{restaurantId}}", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants", "{{restaurantId}}"] } }
+        },
+        {
+          "name": "Update Restaurant",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 4.7,\n  \"cuisine\": \"North Indian & Mughlai\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/restaurants/{{restaurantId}}", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants", "{{restaurantId}}"] }
+          }
+        },
+        {
+          "name": "Toggle Restaurant Open/Closed",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"is_open\": false\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/restaurants/{{restaurantId}}/open", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants", "{{restaurantId}}", "open"] }
+          }
+        },
+        {
+          "name": "Delete Restaurant",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/v1/restaurants/{{restaurantId}}", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants", "{{restaurantId}}"] } }
+        },
+        {
+          "name": "Create Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paneer Butter Masala\",\n  \"category\": \"Main Course\",\n  \"price\": 320,\n  \"is_available\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/restaurants/{{restaurantId}}/menu", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants", "{{restaurantId}}", "menu"] }
+          }
+        },
+        {
+          "name": "List Menu Items for Restaurant",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/restaurants/{{restaurantId}}/menu?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants", "{{restaurantId}}", "menu"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "20" }, { "key": "is_available", "value": "", "disabled": true } ] } }
+        },
+        {
+          "name": "Get Menu Item By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/menu/{{itemId1}}", "host": ["{{baseUrl}}"], "path": ["v1", "menu", "{{itemId1}}"] } }
+        },
+        {
+          "name": "Update Menu Item",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Paneer Butter Masala (Large)\",\n  \"price\": 380\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/menu/{{itemId1}}", "host": ["{{baseUrl}}"], "path": ["v1", "menu", "{{itemId1}}"] }
+          }
+        },
+        {
+          "name": "Toggle Availability",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"is_available\": false\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/menu/{{itemId1}}/availability", "host": ["{{baseUrl}}"], "path": ["v1", "menu", "{{itemId1}}", "availability"] }
+          }
+        },
+        {
+          "name": "Update Price",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 349\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/menu/{{itemId1}}/price", "host": ["{{baseUrl}}"], "path": ["v1", "menu", "{{itemId1}}", "price"] }
+          }
+        },
+        {
+          "name": "Delete Menu Item",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/v1/menu/{{itemId1}}", "host": ["{{baseUrl}}"], "path": ["v1", "menu", "{{itemId1}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "03. Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.data && body.data.order_id) {",
+                  "  pm.environment.set('orderId', body.data.order_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customerId}},\n  \"restaurant_id\": {{restaurantId}},\n  \"address_id\": {{addressId}},\n  \"items\": [\n    { \"item_id\": {{itemId1}}, \"quantity\": 2 },\n    { \"item_id\": {{itemId2}}, \"quantity\": 1 }\n  ],\n  \"total_from_client\": 1000.00\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/orders", "host": ["{{baseUrl}}"], "path": ["v1", "orders"] },
+            "description": "Set total_from_client to the expected computed total: subtotal + 5% tax + ₹30 delivery. The service will reject if mismatched."
+          }
+        },
+        {
+          "name": "List Orders",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/orders?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["v1", "orders"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "customer_id", "value": "", "disabled": true }, { "key": "restaurant_id", "value": "", "disabled": true }, { "key": "status", "value": "", "disabled": true }, { "key": "payment_status", "value": "", "disabled": true } ] } }
+        },
+        {
+          "name": "Get Order By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}"] } }
+        },
+        {
+          "name": "Confirm Order",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/confirm", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "confirm"] } }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"PREPARING\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "status"] },
+            "description": "Allowed transitions: CONFIRMED → PREPARING → READY → DISPATCHED → DELIVERED"
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "cancel"] } }
+        },
+        {
+          "name": "Update Payment Status (internal)",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"payment_status\": \"SUCCESS\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/payment-status", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "payment-status"] },
+            "description": "Called by payment-service after a charge/refund. You can hit it manually for testing."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Payments",
+      "item": [
+        {
+          "name": "Charge (Idempotent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.data && body.data.payment && body.data.payment.payment_id) {",
+                  "  pm.environment.set('paymentId', body.data.payment.payment_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": {{orderId}},\n  \"amount\": 1000.00,\n  \"method\": \"CARD\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/payments/charge", "host": ["{{baseUrl}}"], "path": ["v1", "payments", "charge"] },
+            "description": "Idempotency-Key header is required. Replaying the same key returns the original payment."
+          }
+        },
+        {
+          "name": "Refund",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/v1/payments/{{paymentId}}/refund", "host": ["{{baseUrl}}"], "path": ["v1", "payments", "{{paymentId}}", "refund"] } }
+        },
+        {
+          "name": "List Payments",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/payments?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["v1", "payments"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "status", "value": "", "disabled": true }, { "key": "method", "value": "", "disabled": true }, { "key": "order_id", "value": "", "disabled": true } ] } }
+        },
+        {
+          "name": "Get Payment By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/payments/{{paymentId}}", "host": ["{{baseUrl}}"], "path": ["v1", "payments", "{{paymentId}}"] } }
+        },
+        {
+          "name": "Get Payment By Order ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/payments/by-order/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["v1", "payments", "by-order", "{{orderId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "05. Delivery",
+      "item": [
+        {
+          "name": "Create Driver",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Verma\",\n  \"phone\": \"9870000111\",\n  \"vehicle\": \"Bike\",\n  \"is_active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/drivers", "host": ["{{baseUrl}}"], "path": ["v1", "drivers"] }
+          }
+        },
+        {
+          "name": "List Drivers",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/drivers?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["v1", "drivers"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "is_active", "value": "", "disabled": true } ] } }
+        },
+        {
+          "name": "Get Driver By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/drivers/{{driverId}}", "host": ["{{baseUrl}}"], "path": ["v1", "drivers", "{{driverId}}"] } }
+        },
+        {
+          "name": "Update Driver",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle\": \"Scooter\",\n  \"is_active\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/drivers/{{driverId}}", "host": ["{{baseUrl}}"], "path": ["v1", "drivers", "{{driverId}}"] }
+          }
+        },
+        {
+          "name": "Delete Driver",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/v1/drivers/{{driverId}}", "host": ["{{baseUrl}}"], "path": ["v1", "drivers", "{{driverId}}"] } }
+        },
+        {
+          "name": "Assign Delivery",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.data && body.data.delivery_id) {",
+                  "  pm.environment.set('deliveryId', body.data.delivery_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"order_id\": {{orderId}}\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/deliveries/assign", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "assign"] },
+            "description": "Picks first active driver not currently on a delivery. Pass `driver_id` explicitly to force a specific driver."
+          }
+        },
+        {
+          "name": "Get Delivery By Order ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/deliveries/by-order/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "by-order", "{{orderId}}"] } }
+        },
+        {
+          "name": "Update Delivery Status — PICKED_UP",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"PICKED_UP\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/deliveries/{{deliveryId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "{{deliveryId}}", "status"] },
+            "description": "Valid transitions: ASSIGNED → PICKED_UP → IN_TRANSIT → DELIVERED (or FAILED from any active state)"
+          }
+        },
+        {
+          "name": "Update Delivery Status — IN_TRANSIT",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"IN_TRANSIT\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/deliveries/{{deliveryId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "{{deliveryId}}", "status"] }
+          }
+        },
+        {
+          "name": "Update Delivery Status — DELIVERED",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"DELIVERED\"\n}" },
+            "url": { "raw": "{{baseUrl}}/v1/deliveries/{{deliveryId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "{{deliveryId}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Notifications",
+      "item": [
+        {
+          "name": "Send Notification",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"1\",\n  \"type\": \"ORDER_PLACED\",\n  \"channel\": \"EMAIL\",\n  \"message\": \"Your order has been placed successfully.\",\n  \"metadata\": { \"order_id\": 1 }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/v1/notifications", "host": ["{{baseUrl}}"], "path": ["v1", "notifications"] }
+          }
+        },
+        {
+          "name": "List Notifications",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/notifications?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["v1", "notifications"], "query": [ { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "userId", "value": "", "disabled": true }, { "key": "type", "value": "", "disabled": true }, { "key": "channel", "value": "", "disabled": true } ] } }
+        },
+        {
+          "name": "Get Notification By ID",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/v1/notifications/{{notificationId}}", "host": ["{{baseUrl}}"], "path": ["v1", "notifications", "{{notificationId}}"] } }
+        },
+        {
+          "name": "Delete Notification",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/v1/notifications/{{notificationId}}", "host": ["{{baseUrl}}"], "path": ["v1", "notifications", "{{notificationId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "07. End-to-End Happy Path",
+      "description": "Suggested run order to exercise the full flow. Run the requests top-down.",
+      "item": [
+        { "name": "1. Create Customer", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"E2E User\",\n  \"email\": \"e2e.user@example.com\",\n  \"phone\": \"9988776655\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/customers", "host": ["{{baseUrl}}"], "path": ["v1", "customers"] } } },
+        { "name": "2. Create Address", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"line1\": \"221B Baker Street\",\n  \"area\": \"Koramangala\",\n  \"city\": \"Bengaluru\",\n  \"pincode\": \"560034\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/customers/{{customerId}}/addresses", "host": ["{{baseUrl}}"], "path": ["v1", "customers", "{{customerId}}", "addresses"] } } },
+        { "name": "3. Create Restaurant", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Biryani House\",\n  \"cuisine\": \"Hyderabadi\",\n  \"city\": \"Bengaluru\",\n  \"rating\": 4.6,\n  \"is_open\": true\n}" }, "url": { "raw": "{{baseUrl}}/v1/restaurants", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants"] } } },
+        { "name": "4. Create Menu Item", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Chicken Biryani\",\n  \"category\": \"Main Course\",\n  \"price\": 300,\n  \"is_available\": true\n}" }, "url": { "raw": "{{baseUrl}}/v1/restaurants/{{restaurantId}}/menu", "host": ["{{baseUrl}}"], "path": ["v1", "restaurants", "{{restaurantId}}", "menu"] } } },
+        { "name": "5. Place Order (2 × ₹300 + 5% tax + ₹30 = 660)", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": {{customerId}},\n  \"restaurant_id\": {{restaurantId}},\n  \"address_id\": {{addressId}},\n  \"items\": [\n    { \"item_id\": {{itemId1}}, \"quantity\": 2 }\n  ],\n  \"total_from_client\": 660.00\n}" }, "url": { "raw": "{{baseUrl}}/v1/orders", "host": ["{{baseUrl}}"], "path": ["v1", "orders"] } } },
+        { "name": "6. Confirm Order", "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/confirm", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "confirm"] } } },
+        { "name": "7. Charge Payment", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "e2e-pay-{{$timestamp}}" } ], "body": { "mode": "raw", "raw": "{\n  \"order_id\": {{orderId}},\n  \"amount\": 660.00,\n  \"method\": \"CARD\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/payments/charge", "host": ["{{baseUrl}}"], "path": ["v1", "payments", "charge"] } } },
+        { "name": "8. Start Preparing", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"PREPARING\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "status"] } } },
+        { "name": "9. Ready", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"READY\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "status"] } } },
+        { "name": "10. Assign Delivery", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"order_id\": {{orderId}}\n}" }, "url": { "raw": "{{baseUrl}}/v1/deliveries/assign", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "assign"] } } },
+        { "name": "11. Dispatch", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"DISPATCHED\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "status"] } } },
+        { "name": "12. Delivery Picked Up", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"PICKED_UP\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/deliveries/{{deliveryId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "{{deliveryId}}", "status"] } } },
+        { "name": "13. Delivery In Transit", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"IN_TRANSIT\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/deliveries/{{deliveryId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "{{deliveryId}}", "status"] } } },
+        { "name": "14. Delivered", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"DELIVERED\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/deliveries/{{deliveryId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "deliveries", "{{deliveryId}}", "status"] } } },
+        { "name": "15. Mark Order Delivered", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"status\": \"DELIVERED\"\n}" }, "url": { "raw": "{{baseUrl}}/v1/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["v1", "orders", "{{orderId}}", "status"] } } }
+      ]
+    }
+  ]
+}

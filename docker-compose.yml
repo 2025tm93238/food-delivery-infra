@@ -1,0 +1,179 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: fds-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: fds-postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  customer-service:
+    build: ../food-delivery-system/food-delivery-customer-service
+    container_name: fds-customer-service
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      SERVICE_NAME: customer-service
+      MONGO_URI: mongodb://mongo:27017/customer_db
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ../food-delivery-system/food-delivery-customer-service:/app
+      - /app/node_modules
+
+  restaurant-service:
+    build: ../food-delivery-system/food-delivery-restaurant-service
+    container_name: fds-restaurant-service
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      SERVICE_NAME: restaurant-service
+      MONGO_URI: mongodb://mongo:27017/restaurant_db
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ../food-delivery-system/food-delivery-restaurant-service:/app
+      - /app/node_modules
+
+  order-service:
+    build: ../food-delivery-system/food-delivery-order-service
+    container_name: fds-order-service
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      SERVICE_NAME: order-service
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: order_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      CUSTOMER_SERVICE_URL: http://customer-service:3001
+      RESTAURANT_SERVICE_URL: http://restaurant-service:3002
+      NOTIFICATION_SERVICE_URL: http://notification-service:3006
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../food-delivery-system/food-delivery-order-service:/app
+      - /app/node_modules
+
+  payment-service:
+    build: ../food-delivery-system/food-delivery-payment-service
+    container_name: fds-payment-service
+    restart: unless-stopped
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      SERVICE_NAME: payment-service
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: payment_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      ORDER_SERVICE_URL: http://order-service:3003
+      NOTIFICATION_SERVICE_URL: http://notification-service:3006
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../food-delivery-system/food-delivery-payment-service:/app
+      - /app/node_modules
+
+  delivery-service:
+    build: ../food-delivery-system/food-delivery-delivery-service
+    container_name: fds-delivery-service
+    restart: unless-stopped
+    ports:
+      - "3005:3005"
+    environment:
+      PORT: 3005
+      SERVICE_NAME: delivery-service
+      MONGO_URI: mongodb://mongo:27017/delivery_db
+      ORDER_SERVICE_URL: http://order-service:3003
+      RESTAURANT_SERVICE_URL: http://restaurant-service:3002
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ../food-delivery-system/food-delivery-delivery-service:/app
+      - /app/node_modules
+
+  notification-service:
+    build: ../food-delivery-system/food-delivery-notification-service
+    container_name: fds-notification-service
+    restart: unless-stopped
+    ports:
+      - "3006:3006"
+    environment:
+      PORT: 3006
+      SERVICE_NAME: notification-service
+      MONGO_URI: mongodb://mongo:27017/notification_db
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ../food-delivery-system/food-delivery-notification-service:/app
+      - /app/node_modules
+
+  api-gateway:
+    build: ../food-delivery-system/food-delivery-api-gateway
+    container_name: fds-api-gateway
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      SERVICE_NAME: api-gateway
+      CUSTOMER_SERVICE_URL: http://customer-service:3001
+      RESTAURANT_SERVICE_URL: http://restaurant-service:3002
+      ORDER_SERVICE_URL: http://order-service:3003
+      PAYMENT_SERVICE_URL: http://payment-service:3004
+      DELIVERY_SERVICE_URL: http://delivery-service:3005
+      NOTIFICATION_SERVICE_URL: http://notification-service:3006
+    depends_on:
+      - customer-service
+      - restaurant-service
+      - order-service
+      - payment-service
+      - delivery-service
+      - notification-service
+    volumes:
+      - ../food-delivery-system/food-delivery-api-gateway:/app
+      - /app/node_modules
+
+volumes:
+  mongo_data:
+  postgres_data:
