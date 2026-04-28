@@ -23,8 +23,6 @@
 **Total: 100%**
 
 ---
-<br><br><br><br><br><br><br><br><br><br>
-
 
 ## 2. Application Description
 
@@ -227,17 +225,9 @@ Owns the `notifications` log (event sink for `ORDER_PLACED`, `ORDER_CONFIRMED`, 
 
 ![Notification ER](screenshots/24-er-notification.png)
 
-> Source mermaid (clickable in the PDF):
-> [Customer](../food-delivery-system/food-delivery-customer-service/docs/er-diagram.md) ·
-> [Restaurant](../food-delivery-system/food-delivery-restaurant-service/docs/er-diagram.md) ·
-> [Order](../food-delivery-system/food-delivery-order-service/docs/er-diagram.md) ·
-> [Payment](../food-delivery-system/food-delivery-payment-service/docs/er-diagram.md) ·
-> [Delivery](../food-delivery-system/food-delivery-delivery-service/docs/er-diagram.md) ·
-> [Notification](../food-delivery-system/food-delivery-notification-service/docs/er-diagram.md)
-
 ### 6.2 Context map (data ownership)
 
-Reproduced from [CONTEXT_MAP.md](CONTEXT_MAP.md). Full text in section 3.2 above.
+The context map is reproduced in Section 3.2 above (table of bounded contexts) and visualised in the architecture diagram in Section 3.1. Full mermaid source for the context map and place-order sequence is in `food-delivery-infra/CONTEXT_MAP.md`.
 
 ### 6.3 Replicated read models
 
@@ -555,7 +545,7 @@ scalable-services-assignment/
     ├── ER_DIAGRAMS.md                     # index of per-service ER diagrams
     ├── DOCKER.md                          # Docker how-to
     ├── README.md                          # local setup
-    └── SUBMISSION.md                      # this file
+    └── SUBMISSION.md                      # documentation source
 ```
 
 ### 11.2 How to run (one-page summary)
