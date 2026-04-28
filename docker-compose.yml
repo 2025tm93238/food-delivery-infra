@@ -31,6 +31,43 @@ services:
       timeout: 5s
       retries: 5
 
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: fds-jaeger
+    restart: unless-stopped
+    ports:
+      - "16686:16686"
+      - "4318:4318"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    container_name: fds-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: fds-grafana
+    restart: unless-stopped
+    ports:
+      - "3007:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
   customer-service:
     build: ../food-delivery-system/food-delivery-customer-service
     container_name: fds-customer-service
@@ -41,6 +78,7 @@ services:
       PORT: 3001
       SERVICE_NAME: customer-service
       MONGO_URI: mongodb://mongo:27017/customer_db
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       mongo:
         condition: service_healthy
@@ -58,6 +96,7 @@ services:
       PORT: 3002
       SERVICE_NAME: restaurant-service
       MONGO_URI: mongodb://mongo:27017/restaurant_db
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       mongo:
         condition: service_healthy
@@ -82,6 +121,7 @@ services:
       CUSTOMER_SERVICE_URL: http://customer-service:3001
       RESTAURANT_SERVICE_URL: http://restaurant-service:3002
       NOTIFICATION_SERVICE_URL: http://notification-service:3006
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -105,6 +145,7 @@ services:
       DB_PASSWORD: postgres
       ORDER_SERVICE_URL: http://order-service:3003
       NOTIFICATION_SERVICE_URL: http://notification-service:3006
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -124,6 +165,7 @@ services:
       MONGO_URI: mongodb://mongo:27017/delivery_db
       ORDER_SERVICE_URL: http://order-service:3003
       RESTAURANT_SERVICE_URL: http://restaurant-service:3002
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       mongo:
         condition: service_healthy
@@ -141,6 +183,7 @@ services:
       PORT: 3006
       SERVICE_NAME: notification-service
       MONGO_URI: mongodb://mongo:27017/notification_db
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       mongo:
         condition: service_healthy
@@ -163,6 +206,7 @@ services:
       PAYMENT_SERVICE_URL: http://payment-service:3004
       DELIVERY_SERVICE_URL: http://delivery-service:3005
       NOTIFICATION_SERVICE_URL: http://notification-service:3006
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       - customer-service
       - restaurant-service
@@ -177,3 +221,5 @@ services:
 volumes:
   mongo_data:
   postgres_data:
+  prometheus_data:
+  grafana_data:

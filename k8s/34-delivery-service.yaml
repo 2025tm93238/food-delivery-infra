@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: delivery-service
+  namespace: food-delivery
+spec:
+  selector:
+    app: delivery-service
+  ports:
+    - port: 3005
+      targetPort: 3005
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: delivery-service
+  namespace: food-delivery
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: delivery-service
+  template:
+    metadata:
+      labels:
+        app: delivery-service
+    spec:
+      containers:
+        - name: delivery-service
+          image: fds/delivery-service:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3005
+          env:
+            - name: PORT
+              value: "3005"
+            - name: SERVICE_NAME
+              value: delivery-service
+            - name: MONGO_URI
+              value: mongodb://mongo:27017/delivery_db
+            - name: ORDER_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: ORDER_SERVICE_URL } }
+            - name: RESTAURANT_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: RESTAURANT_SERVICE_URL } }
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              valueFrom: { configMapKeyRef: { name: fds-config, key: OTEL_EXPORTER_OTLP_ENDPOINT } }
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3005
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3005
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi

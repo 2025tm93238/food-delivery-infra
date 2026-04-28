@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: food-delivery
+spec:
+  selector:
+    app: payment-service
+  ports:
+    - port: 3004
+      targetPort: 3004
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: food-delivery
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: fds/payment-service:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3004
+          env:
+            - name: PORT
+              value: "3004"
+            - name: SERVICE_NAME
+              value: payment-service
+            - name: DB_HOST
+              valueFrom: { configMapKeyRef: { name: fds-config, key: DB_HOST } }
+            - name: DB_PORT
+              valueFrom: { configMapKeyRef: { name: fds-config, key: DB_PORT } }
+            - name: DB_NAME
+              value: payment_db
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: fds-secret, key: DB_USER } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: fds-secret, key: DB_PASSWORD } }
+            - name: ORDER_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: ORDER_SERVICE_URL } }
+            - name: NOTIFICATION_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: NOTIFICATION_SERVICE_URL } }
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              valueFrom: { configMapKeyRef: { name: fds-config, key: OTEL_EXPORTER_OTLP_ENDPOINT } }
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi

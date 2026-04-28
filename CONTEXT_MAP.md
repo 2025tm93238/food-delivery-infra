@@ -52,6 +52,88 @@ flowchart LR
 - Solid arrow = synchronous HTTP, **caller blocks on response** (failure propagates as `DOWNSTREAM_UNAVAILABLE` 500).
 - Dotted arrow = **fire-and-forget** (errors are logged at warn level; caller does not fail).
 
+## 1a. Place-order sequence diagram
+
+End-to-end happy-path flow for `POST /v1/orders → POST /v1/payments/charge → POST /v1/deliveries/assign`. Solid arrows are synchronous REST calls (caller blocks). Dashed arrows are fire-and-forget notifications.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Client
+    participant GW as API Gateway<br/>:3000
+    participant O as Order Service<br/>:3003<br/>(Postgres)
+    participant C as Customer Service<br/>:3001<br/>(Mongo)
+    participant R as Restaurant Service<br/>:3002<br/>(Mongo)
+    participant P as Payment Service<br/>:3004<br/>(Postgres)
+    participant D as Delivery Service<br/>:3005<br/>(Mongo)
+    participant N as Notification Service<br/>:3006<br/>(Mongo)
+
+    Note over Client,GW: X-Correlation-Id auto-generated at gateway,<br/>propagated on every downstream call
+
+    Client->>GW: POST /v1/orders<br/>Idempotency-Key, body
+    GW->>O: POST /v1/orders
+
+    O->>C: GET /v1/customers/:id
+    C-->>O: 200 customer
+    O->>C: GET /v1/addresses/:id
+    C-->>O: 200 address (city snapshot)
+
+    O->>R: GET /v1/restaurants/:id
+    R-->>O: 200 restaurant<br/>(check is_open)
+    loop for each line item
+        O->>R: GET /v1/menu/:item_id
+        R-->>O: 200 menu item<br/>(check is_available, price)
+    end
+
+    Note over O: Validate rules:<br/>- ≤20 items, qty ≤5<br/>- restaurant is_open<br/>- items is_available<br/>- total = subtotal + 5% tax + ₹30<br/>- client total matches (±₹0.01)
+
+    O->>O: BEGIN TX → INSERT orders<br/>+ order_items (Postgres)<br/>+ snapshot restaurant_name, address_city
+    O--)N: POST /v1/notifications<br/>type=ORDER_PLACED<br/>(fire-and-forget)
+    O-->>GW: 201 order created<br/>order_status=CREATED<br/>payment_status=PENDING
+    GW-->>Client: 201 order
+
+    Client->>GW: POST /v1/payments/charge<br/>Idempotency-Key, order_id, amount, method
+    GW->>P: POST /v1/payments/charge
+
+    alt Idempotency-Key already seen
+        P->>P: SELECT idempotency_keys<br/>→ row exists
+        P-->>GW: 200 { payment, replayed: true }
+    else New key
+        P->>P: INSERT payment + idempotency_key (Postgres)<br/>status = COD ? PENDING : SUCCESS
+        P->>O: PATCH /v1/orders/:id/payment-status
+        O-->>P: 200
+        P--)N: POST /v1/notifications<br/>type=PAYMENT_SUCCESS<br/>(fire-and-forget)
+        P-->>GW: 201 { payment, replayed: false }
+    end
+    GW-->>Client: 201 payment
+
+    Client->>GW: POST /v1/orders/:id/confirm
+    GW->>O: POST /v1/orders/:id/confirm
+    O->>O: UPDATE orders SET order_status=CONFIRMED
+    O--)N: POST /v1/notifications<br/>type=ORDER_CONFIRMED
+    O-->>GW: 200 confirmed
+
+    Client->>GW: POST /v1/deliveries/assign
+    GW->>D: POST /v1/deliveries/assign
+    D->>O: GET /v1/orders/:id
+    O-->>D: 200 order (address_city snapshot)
+    D->>R: GET /v1/restaurants/:id
+    R-->>D: 200 restaurant (live city)
+    Note over D: Same-city rule:<br/>order.address_city == restaurant.city
+    D->>D: pickDriver() — first<br/>is_active && !busy
+    D->>D: INSERT delivery (Mongo)<br/>status=ASSIGNED
+    D-->>GW: 201 delivery
+    GW-->>Client: 201 delivery
+```
+
+### Key properties illustrated
+
+- **Database-per-service** — every persistence call is to the calling service's own DB. No cross-service DB access.
+- **Idempotency** — the alt-block on payment shows the replay path returning the original record without writing anything new.
+- **Replicated read models** — `address_city` is snapshotted into the order at create time, then re-read by the delivery service. The delivery service does **not** call customer-service to get the address city.
+- **Fire-and-forget** — dashed arrows to notification-service do not block the caller; failures only log a warning.
+- **Resilience** — every cross-service axios call has a 5 s timeout. Failed *critical* calls bubble up as `DOWNSTREAM_UNAVAILABLE 500`; failed *non-critical* calls (notifications) are swallowed.
+
 ## 2. Bounded contexts
 
 | # | Context | Role | DB | Independence |

@@ -1,0 +1,256 @@
+/* =========================================================================
+   Food Delivery — Submission Document Stylesheet
+   For VS Code "Markdown PDF" extension (yzane.markdown-pdf)
+   ========================================================================= */
+
+/* ---------- Base & typography ---------- */
+html {
+  font-size: 10.5pt;
+}
+
+body {
+  font-family: "Helvetica Neue", "Arial", "Segoe UI", "Liberation Sans", sans-serif;
+  color: #1a202c;
+  line-height: 1.6;
+  margin: 0;
+  padding: 0 4px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+p {
+  margin: 0 0 12px 0;
+  text-align: left;
+}
+
+strong {
+  color: #111;
+  font-weight: 600;
+}
+
+em {
+  color: #2c3e50;
+}
+
+a {
+  color: #1a73e8;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #d1d5db;
+  margin: 28px 0;
+}
+
+/* ---------- Headings ---------- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Helvetica Neue", "Arial", sans-serif;
+  color: #0f172a;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 28px;
+  margin-bottom: 12px;
+  page-break-after: avoid;
+}
+
+h1 {
+  font-size: 26pt;
+  letter-spacing: -0.5px;
+  padding-bottom: 12px;
+  margin-top: 0;
+  margin-bottom: 24px;
+  border-bottom: 3px solid #1f4e8c;
+}
+
+h2 {
+  font-size: 18pt;
+  color: #1f4e8c;
+  padding-bottom: 6px;
+  margin-top: 36px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #cbd5e1;
+  page-break-before: always;
+}
+
+/* First H2 in the doc shouldn't push a blank page after the cover/title */
+h1 + h2,
+body > h2:first-of-type {
+  page-break-before: avoid;
+}
+
+h3 {
+  font-size: 14pt;
+  color: #1e3a5f;
+  margin-top: 24px;
+  margin-bottom: 10px;
+}
+
+h4 {
+  font-size: 12pt;
+  color: #334155;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+h5, h6 {
+  font-size: 11pt;
+  color: #475569;
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+/* ---------- Lists ---------- */
+ul, ol {
+  margin: 0 0 14px 0;
+  padding-left: 26px;
+}
+
+li {
+  margin: 4px 0;
+}
+
+li > p {
+  margin-bottom: 6px;
+}
+
+/* ---------- Tables ---------- */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 16px 0 22px 0;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+th, td {
+  border: 1px solid #d1d5db;
+  padding: 8px 11px;
+  vertical-align: top;
+  text-align: left;
+}
+
+th {
+  background-color: #1f4e8c;
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+tr:nth-child(even) td {
+  background-color: #f5f7fa;
+}
+
+tr:nth-child(odd) td {
+  background-color: #ffffff;
+}
+
+table code {
+  font-size: 9pt;
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- Code ---------- */
+code {
+  font-family: "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+  font-size: 9.5pt;
+  background-color: #f1f5f9;
+  color: #b91c1c;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid #e2e8f0;
+}
+
+pre {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 6px;
+  margin: 14px 0;
+  overflow-x: auto;
+  font-size: 9pt;
+  line-height: 1.5;
+  page-break-inside: avoid;
+  border: 1px solid #1e293b;
+}
+
+pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: inherit;
+}
+
+/* ---------- Blockquotes ---------- */
+blockquote {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #1f4e8c;
+  background-color: #f8fafc;
+  color: #334155;
+  font-style: italic;
+  border-radius: 0 4px 4px 0;
+  page-break-inside: avoid;
+}
+
+blockquote p {
+  margin: 6px 0;
+}
+
+/* ---------- Images ---------- */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  page-break-inside: avoid;
+}
+
+/* ---------- Page setup ---------- */
+@page {
+  margin: 18mm 16mm 20mm 16mm;
+}
+
+@page :first {
+  margin-top: 24mm;
+}
+
+/* Avoid orphan headings stuck at the bottom of a page */
+h2, h3, h4 {
+  page-break-after: avoid;
+}
+
+/* Keep image + caption-like paragraphs together */
+img + em,
+p > img {
+  page-break-before: avoid;
+}
+
+/* ---------- Misc polish ---------- */
+del {
+  color: #94a3b8;
+}
+
+kbd {
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 9pt;
+  padding: 1px 6px;
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+/* Subtle alternative row hover-style separation in long tables — printed copies render the static colors set above */

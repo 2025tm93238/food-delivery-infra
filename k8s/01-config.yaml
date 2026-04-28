@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fds-config
+  namespace: food-delivery
+data:
+  # Inter-service URLs (in-cluster DNS)
+  CUSTOMER_SERVICE_URL: http://customer-service:3001
+  RESTAURANT_SERVICE_URL: http://restaurant-service:3002
+  ORDER_SERVICE_URL: http://order-service:3003
+  PAYMENT_SERVICE_URL: http://payment-service:3004
+  DELIVERY_SERVICE_URL: http://delivery-service:3005
+  NOTIFICATION_SERVICE_URL: http://notification-service:3006
+
+  # Datastores (hostnames are k8s Services in this namespace)
+  MONGO_HOST: mongo
+  MONGO_PORT: "27017"
+  DB_HOST: postgres
+  DB_PORT: "5432"
+
+  # Tracing — points at the in-cluster Jaeger
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces

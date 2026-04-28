@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: food-delivery
+spec:
+  type: NodePort
+  selector:
+    app: api-gateway
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: food-delivery
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: fds/api-gateway:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: SERVICE_NAME
+              value: api-gateway
+            - name: CUSTOMER_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: CUSTOMER_SERVICE_URL } }
+            - name: RESTAURANT_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: RESTAURANT_SERVICE_URL } }
+            - name: ORDER_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: ORDER_SERVICE_URL } }
+            - name: PAYMENT_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: PAYMENT_SERVICE_URL } }
+            - name: DELIVERY_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: DELIVERY_SERVICE_URL } }
+            - name: NOTIFICATION_SERVICE_URL
+              valueFrom: { configMapKeyRef: { name: fds-config, key: NOTIFICATION_SERVICE_URL } }
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              valueFrom: { configMapKeyRef: { name: fds-config, key: OTEL_EXPORTER_OTLP_ENDPOINT } }
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
